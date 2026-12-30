@@ -59,7 +59,10 @@ describe('containsKrokiDiagram', () => {
 
   const negatives: [string, string][] = [
     ['a document without diagrams', '= Doc\n\nSome *text* and a list.\n'],
-    ['mermaid, which is always rendered', '[mermaid]\n....\ngraph TD;\n....\n'],
+    [
+      'mermaid, which is rendered locally',
+      '[mermaid]\n....\ngraph TD;\n....\n',
+    ],
     ['plantuml, which is rendered locally', '[plantuml]\n....\na -> b\n....\n'],
     [
       'an !include after the end of a [plantuml] block',

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Improvements
+
+* Render `[mermaid]` blocks through Kroki when `asciidoc.extensions.enableKroki` is enabled, like `[plantuml]` blocks, instead of always rendering them locally
+* Render `[mermaid]` blocks with the bundled Mermaid 13 renderer in PDF exports using the `asciidoctor-pdf` engine (while Kroki is disabled), so the diagram layout matches the preview instead of the Mermaid version used by external tools such as asciidoctor-diagram
+* Enable `lineHops: 'arc'` by default in the preview, exported HTML and PDF exports, so crossing Mermaid edges are drawn with a small arc hop instead of a plain crossing
+
+### Bug Fixes
+
+* Resolve Mermaid 13's CSS custom properties and use a font from the active PDF theme when embedding Mermaid diagrams in `asciidoctor-pdf` exports, so diagram labels (including CJK text) are visible instead of disappearing or being garbled
+
+### Infrastructure
+
+* Update dependencies, notably `mermaid` to 13.0.0 (ZenUML is now built into Mermaid, and `@mermaid-js/layout-elk` 13 is bundled from source for the webview), `@plantuml/core` to 1.2026.10, `@asciidoctor/core` to 4.4.0, and `@antora/content-classifier` to 3.2.3. The `@fontsource/*` packages stay on 4.5.x, because 6.x no longer ships the variable and `all`-subset font files used by the preview stylesheets
+
 ## 4.3.0 (2026-11-05) - @ggrossetie
 
 ### Features

@@ -121,7 +121,7 @@ You can edit them from the VS Code Settings UI or directly in `settings.json`.
 
 |`asciidoc.extensions.enableKroki`
 |Enable the Kroki extension to generate diagrams.
-`[mermaid]` blocks are always rendered locally, without any server, whatever the value of this setting, and so are `[plantuml]` blocks when it is disabled (see xref:diagram.adoc#render-plantuml-without-kroki[Render PlantUML without Kroki]).
+`[mermaid]` and `[plantuml]` blocks are rendered through Kroki while it is enabled, and locally, without any server, when it is disabled (see xref:diagram.adoc#render-plantuml-without-kroki[Render PlantUML without Kroki]).
 |`false`
 
 |`asciidoc.extensions.kroki.serverUrl`

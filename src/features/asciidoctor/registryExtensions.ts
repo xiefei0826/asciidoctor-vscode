@@ -39,7 +39,11 @@ export function registerAsciidoctorConfig(
 
 /**
  * Registers the extensions bundled with the extension: Kroki (or the local
- * PlantUML rendering when Kroki is disabled) and Mermaid.
+ * PlantUML and Mermaid rendering when Kroki is disabled).
+ *
+ * While Kroki is enabled, `[mermaid]` and `[plantuml]` blocks go through
+ * Kroki like every other diagram it supports; while it is disabled, both are
+ * rendered locally, without any server.
  */
 export function registerBuiltInExtensions(
   registry: Registry,
@@ -61,8 +65,8 @@ export function registerBuiltInExtensions(
     }
   } else {
     registry.block('plantuml', plantumlJSProcessor(options.plantUmlAlt))
+    registry.block('mermaid', mermaidJSProcessor())
   }
-  registry.block('mermaid', mermaidJSProcessor())
 }
 
 /**

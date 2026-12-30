@@ -8,12 +8,12 @@ import {
 // the file is opened directly in a browser — a CDN, matching the bundled
 // version (package.json).
 const MERMAID_CDN_URL =
-  'https://cdn.jsdelivr.net/npm/mermaid@11.16.0/dist/mermaid.esm.min.mjs'
+  'https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs'
 
 function mermaidExportScript(): string {
   return `<script type="module">
 import mermaid from '${MERMAID_CDN_URL}';
-mermaid.initialize({ startOnLoad: false });
+mermaid.initialize({ startOnLoad: false, lineHops: 'arc' });
 ${mermaidClientRenderScript()}
 renderMermaidImages([document.body]);
 </script>`

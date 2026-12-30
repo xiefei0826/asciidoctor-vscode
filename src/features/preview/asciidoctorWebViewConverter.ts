@@ -857,24 +857,15 @@ ${footnoteItems.join('\n')}
       'dist',
       'mermaid-layout-elk.esm.min.mjs',
     )
-    const zenumlSrc = webviewResourceProvider.asMediaWebViewSrc(
-      'media',
-      '@mermaid-js',
-      'mermaid-zenuml',
-      'dist',
-      'mermaid-zenuml.esm.min.mjs',
-    )
-    // Core Mermaid diagrams ship in mermaid.esm.min.mjs, but a few render paths
-    // live in separate packages that must be registered before mermaid runs:
-    //   - the ELK layout engine (`layout: elk`) via registerLayoutLoaders
-    //   - the ZenUML diagram (`zenuml`) via registerExternalDiagrams
-    // We disable startOnLoad and render diagrams ourselves so the registrations
-    // are guaranteed to complete before any diagram is rendered.
+    // Core Mermaid diagrams (including ZenUML, built into Mermaid 13) ship in
+    // mermaid.esm.min.mjs, but the ELK layout engine (`layout: elk`) lives in a
+    // separate package that must be registered before mermaid runs. We disable
+    // startOnLoad and render diagrams ourselves so the registration is
+    // guaranteed to complete before any diagram is rendered.
     return `<!--suppress JSAnnotator -->
 <script type="module" nonce="${nonce}">
     import mermaid from '${mermaidSrc}';
     import elkLayouts from '${elkLayoutSrc}';
-    import zenuml from '${zenumlSrc}';
     // The 'vscode' and 'github' preview styles track the active VS Code color
     // theme (see asciidoctor-github-colors.css); 'asciidoctor' and 'antora'
     // are always light, independent of the editor's theme.
@@ -882,8 +873,7 @@ ${footnoteItems.join('\n')}
     const dark = (previewStyle === 'vscode' || previewStyle === 'github')
       && (document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast'));
     mermaid.registerLayoutLoaders(elkLayouts);
-    await mermaid.registerExternalDiagrams([zenuml]);
-    mermaid.initialize({startOnLoad: false, theme: dark ? 'dark' : 'default'});
+    mermaid.initialize({startOnLoad: false, lineHops: 'arc', theme: dark ? 'dark' : 'default'});
 
     // A [mermaid] block is emitted as a regular image whose src is the
     // diagram source, base64-encoded (see mermaid.ts) — modeling it as an

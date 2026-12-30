@@ -7,9 +7,9 @@ You can see the full range of supported diagram types on the https://kroki.io/#s
 
 == Enable diagrams
 
-`[mermaid]` blocks are always rendered locally, without any server, and so are `[plantuml]` blocks while Kroki is disabled (see <<render-plantuml-without-kroki>>).
+While Kroki is disabled, `[mermaid]` and `[plantuml]` blocks are rendered locally, without any server (see <<render-plantuml-without-kroki>>).
 The other diagrams are rendered by Kroki, which is disabled by default (see <<Privacy>>).
-Set the `asciidoc.extensions.enableKroki` setting to `true` to enable it.
+Set the `asciidoc.extensions.enableKroki` setting to `true` to enable it: `[mermaid]` and `[plantuml]` blocks are then rendered by Kroki like the other diagrams.
 
 The first time you preview a document that contains a diagram only Kroki can render while the extension is disabled, a one-time notification points it out and offers to enable Kroki (or to open this page).
 The notification is shown at most once; enabling Kroki always remains an explicit choice.
@@ -18,6 +18,8 @@ The notification is shown at most once; enabling Kroki always remains an explici
 == Render PlantUML without Kroki
 
 While Kroki is disabled, `[plantuml]` blocks are rendered locally, in the preview and without any server, by https://www.npmjs.com/package/@plantuml/core[@plantuml/core].
+`[mermaid]` blocks are also rendered locally while Kroki is disabled, by the bundled Mermaid renderer.
+Enabling Kroki sends both to the Kroki server instead.
 
 [plantuml]
 ....
@@ -27,6 +29,7 @@ Alice -> Bob : Hello
 The `@startuml` and `@enduml` lines are optional.
 In an exported HTML file, the diagrams are rendered when the file is opened, by a renderer loaded from the jsDelivr CDN: the browser must be able to reach it.
 A DocBook export, or a PDF export with the `wkhtmltopdf` engine, keeps the source of the diagram as a listing.
+A PDF export with the `asciidoctor-pdf` engine renders `[mermaid]` blocks with the bundled renderer before passing the document to `asciidoctor-pdf`, so their layout matches the preview when Kroki is disabled.
 
 Local rendering has the following limitations, which require enabling Kroki:
 

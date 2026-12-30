@@ -5,7 +5,7 @@ import { addMermaidToHtmlExport } from '../../features/asciidoctor/mermaidExport
 import { mermaidJSProcessor } from '../../features/preview/mermaid.js'
 
 const MERMAID_CDN_URL =
-  'https://cdn.jsdelivr.net/npm/mermaid@11.16.0/dist/mermaid.esm.min.mjs'
+  'https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs'
 
 describe('addMermaidToHtmlExport', () => {
   test('does nothing when the HTML has no Mermaid block', () => {
@@ -18,6 +18,7 @@ describe('addMermaidToHtmlExport', () => {
       '<html><body><div class="imageblock mermaidblock"><div class="content"><img src="data:text/vnd.mermaid;base64,Zm9v" alt="Mermaid diagram"></div></div></body></html>'
     const output = addMermaidToHtmlExport(html)
     assert.match(output, new RegExp(`import mermaid from '${MERMAID_CDN_URL}'`))
+    assert.match(output, /lineHops: 'arc'/)
     assert.ok(
       output.indexOf('<script') < output.indexOf('</body>'),
       `expected the script before </body> in: ${output}`,

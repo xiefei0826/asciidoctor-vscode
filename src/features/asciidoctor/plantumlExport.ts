@@ -9,7 +9,7 @@ import {
 // an exported HTML file has no such thing, so it needs a URL that works when
 // the file is opened directly in a browser — a CDN, matching the bundled
 // version (package.json).
-export const PLANTUML_CORE_VERSION = '1.2026.7'
+export const PLANTUML_CORE_VERSION = '1.2026.10'
 const PLANTUML_CDN_BASE = `https://cdn.jsdelivr.net/npm/@plantuml/core@${PLANTUML_CORE_VERSION}`
 const PLANTUML_MODULE_CDN_URL = `${PLANTUML_CDN_BASE}/plantuml.js`
 

@@ -2,6 +2,7 @@ import { exec, SpawnOptions, spawn } from 'node:child_process'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { Document as AsciidoctorDocument } from '@asciidoctor/core'
 import { v4 as uuidv4 } from 'uuid'
 import * as vscode from 'vscode'
@@ -17,6 +18,10 @@ import { AsciidocEngine } from '../features/asciidoctor/asciidocEngine.js'
 import { AsciidocTextDocument } from '../features/asciidoctor/asciidocTextDocument.js'
 import { getAsciidoctorConfigContent } from '../features/asciidoctor/asciidoctorConfig.js'
 import { parseHeaderOnly } from '../features/asciidoctor/headerParse.js'
+import {
+  preRenderMermaidBlocks,
+  resolvePdfFontFamily,
+} from '../features/asciidoctor/mermaidPdf.js'
 import { PLANTUML_AS_LISTING_ATTRIBUTE } from '../features/preview/plantuml.js'
 import { AsciidocPreviewManager } from '../features/preview/previewManager.js'
 import {
@@ -166,6 +171,46 @@ ${text}`
         .concat(asciidoctorPdfCommandArgs)
         .concat(['-']) // read from stdin
 
+      // `[mermaid]` blocks are rendered with the bundled Mermaid renderer, like
+      // in the preview (where Kroki is disabled), and passed to asciidoctor-pdf
+      // as SVG images: otherwise the external toolchain (for example
+      // asciidoctor-diagram) renders them with its own Mermaid version, whose
+      // layout differs from the preview's.
+      // Resolved dynamically because the Mermaid bundle is an ESM module of
+      // the extension's `media/` directory, absent from an extension host
+      // running in a browser (where PDF export is not supported anyway).
+      const enableKroki = Boolean(
+        vscode.workspace
+          .getConfiguration('asciidoc.extensions', null)
+          .get('enableKroki'),
+      )
+      let mermaidCleanup: (() => void) | undefined
+      if (!enableKroki) {
+        try {
+          const mermaidModuleUrl = pathToFileURL(
+            path.join(
+              this.context.extensionUri.fsPath,
+              'media',
+              'mermaid',
+              'dist',
+              'mermaid.esm.min.mjs',
+            ),
+          ).href
+          const rendered = await preRenderMermaidBlocks(text, {
+            mermaidModuleUrl,
+            fontFamily: resolvePdfFontFamily(args, baseDirectory),
+            warn: (message) => logger.warn(message),
+          })
+          text = rendered.text
+          mermaidCleanup = rendered.cleanup
+        } catch (err) {
+          logger.warn(
+            'Unable to render the Mermaid diagrams with the bundled renderer, leaving them to asciidoctor-pdf',
+            err,
+          )
+        }
+      }
+
       try {
         this.exportAsPdfStatusBarItem.name = 'Export As PDF'
         this.exportAsPdfStatusBarItem.text =
@@ -185,6 +230,7 @@ ${text}`
         )
       } finally {
         this.exportAsPdfStatusBarItem.hide()
+        mermaidCleanup?.()
       }
     } else if (pdfEngine === 'wkhtmltopdf') {
       let wkhtmltopdfCommandPath = asciidocPdfConfig.get(

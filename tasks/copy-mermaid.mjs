@@ -1,9 +1,10 @@
-// Copy the Mermaid renderer and its external diagram add-ons into media/.
+// Copy the Mermaid renderer and its external ELK layout add-on into media/.
 // Implemented in Node (rather than `cp`/`mkdir -p` shell commands) so it works
 // on Windows, where cmd.exe resolves `mkdir`/`rm` to shell builtins that do not
 // understand the `-p`/`-rf` flags.
 import { cpSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import * as esbuild from 'esbuild'
 
 const nodeModules = join(process.cwd(), 'node_modules')
 const media = join(process.cwd(), 'media')
@@ -27,32 +28,33 @@ function copy(src, dest) {
   cpSync(src, dest, { recursive: true, filter: keep })
 }
 
-// Full Mermaid bundle (lazy-loads its own diagram chunks).
+// Full Mermaid bundle (lazy-loads its own diagram chunks, including the
+// built-in ZenUML diagram since Mermaid 13).
 copy(join(nodeModules, 'mermaid'), join(media, 'mermaid'))
 
-// External add-ons: ship only the pre-bundled `.esm.min` entry and its chunks
-// (the entry the preview imports), not the unused UMD/source-map variants.
-const addons = [
-  {
-    pkg: '@mermaid-js/layout-elk',
-    entry: 'mermaid-layout-elk.esm.min.mjs',
-    chunks: 'mermaid-layout-elk.esm.min',
-  },
-  {
-    pkg: '@mermaid-js/mermaid-zenuml',
-    entry: 'mermaid-zenuml.esm.min.mjs',
-    chunks: 'mermaid-zenuml.esm.min',
-  },
-]
-
-for (const { pkg, entry, chunks } of addons) {
-  const srcDist = join(nodeModules, pkg, 'dist')
-  const destDist = join(media, pkg, 'dist')
-  rmSync(join(media, pkg), { recursive: true, force: true })
-  mkdirSync(join(destDist, 'chunks'), { recursive: true })
-  cpSync(join(srcDist, entry), join(destDist, entry))
-  cpSync(join(srcDist, 'chunks', chunks), join(destDist, 'chunks', chunks), {
-    recursive: true,
-    filter: keep,
-  })
-}
+// External add-on: the ELK layout engine. Unlike Mermaid 11, the v13 package
+// no longer ships a pre-bundled browser entry: it imports `@mermaid-js/core`
+// and `elkjs` with bare specifiers, which the webview cannot resolve. Bundle
+// it here into a single self-contained ESM module, matching the entry the
+// preview imports.
+const elkEntry = join(
+  nodeModules,
+  '@mermaid-js',
+  'layout-elk',
+  'dist',
+  'index.js',
+)
+const elkDest = join(media, '@mermaid-js', 'layout-elk', 'dist')
+rmSync(join(media, '@mermaid-js', 'layout-elk'), {
+  recursive: true,
+  force: true,
+})
+mkdirSync(elkDest, { recursive: true })
+await esbuild.build({
+  entryPoints: [elkEntry],
+  outfile: join(elkDest, 'mermaid-layout-elk.esm.min.mjs'),
+  bundle: true,
+  format: 'esm',
+  platform: 'browser',
+  minify: true,
+})

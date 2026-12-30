@@ -6,8 +6,8 @@
  */
 
 // Diagram block styles / block-macro names registered by asciidoctor-kroki,
-// minus `mermaid`, which the extension always renders through its own block
-// processor (so enabling Kroki is not needed for it). Keep in sync with
+// minus `mermaid`, which the extension renders locally while Kroki is disabled
+// (so enabling Kroki is not needed for it). Keep in sync with
 // asciidoctor-kroki's list.
 export const KROKI_DIAGRAM_NAMES = [
   'actdiag',
@@ -42,9 +42,9 @@ export const KROKI_DIAGRAM_NAMES = [
   'wireviz',
 ]
 
-// `[plantuml]` blocks are rendered by the extension without Kroki. A PlantUML
-// block macro still needs Kroki: it references a diagram file instead of carrying
-// the source in its body.
+// `[plantuml]` blocks are rendered by the extension locally while Kroki is
+// disabled. A PlantUML block macro still needs Kroki: it references a diagram
+// file instead of carrying the source in its body.
 const LOCALLY_RENDERED_BLOCK_STYLES = new Set(['plantuml'])
 
 // Longest names first so the alternation matches e.g. `vegalite` before `vega`
@@ -86,8 +86,8 @@ const PLANTUML_NEEDS_KROKI = /^\s*!include|<&[\w-]|<(?:#\w+)?:[\w-]+:>/m
 
 /**
  * Whether the AsciiDoc source contains at least one diagram block that needs
- * Kroki (Mermaid and most `[plantuml]` blocks excluded, since the extension renders
- * them itself). Deliberately a
+ * Kroki (Mermaid and most `[plantuml]` blocks excluded, since the extension
+ * renders them locally while Kroki is disabled). Deliberately a
  * cheap textual scan: it may occasionally match a diagram-looking line inside a
  * verbatim block, which is acceptable for a one-time discovery hint.
  */

@@ -8,8 +8,7 @@
 import { URI, Utils } from 'vscode-uri'
 
 export type ResolvedStyle =
-  | { kind: 'url'; href: string }
-  | { kind: 'uri'; uri: URI }
+  { kind: 'url'; href: string } | { kind: 'uri'; uri: URI }
 
 /**
  * Resolve a configured stylesheet reference (from `asciidoc.preview.style`, the
