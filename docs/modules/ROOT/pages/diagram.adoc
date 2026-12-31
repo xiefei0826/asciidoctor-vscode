@@ -31,6 +31,22 @@ In an exported HTML file, the diagrams are rendered when the file is opened, by 
 A DocBook export, or a PDF export with the `wkhtmltopdf` engine, keeps the source of the diagram as a listing.
 A PDF export with the `asciidoctor-pdf` engine renders `[mermaid]` blocks with the bundled renderer before passing the document to `asciidoctor-pdf`, so their layout matches the preview when Kroki is disabled.
 
+[#mermaid-plugins]
+== Mermaid plugins and layouts
+
+The bundled Mermaid 13 renderer comes with the first-party extension plugins and layout engines that Mermaid 12 shipped with its default build:
+
+* HTML labels (`htmlLabels: true`, enabled by default in the preview, HTML and PDF exports)
+* icons (`fa:fa-car` in labels, `@{ icon: "fa:user" }` shapes, `::icon()` in mindmaps), with the Font Awesome 6 (`fa`, `fas`, `fad`, `far`, `fal`, `fab`) and Material Design (`mdi`) icon packs
+* math (`$$x^2$$` typeset by MathJax)
+* hand-drawn look (`look: handDrawn` or `handDrawn: true` in the front matter)
+* click callbacks (`click A callback`), in addition to the `click A "url"` links Mermaid core supports
+* the ELK (`layout: elk`), grid (`layout: grid`) and tidy-tree (`layout: tidy-tree`) layouts
+
+These plugins work in the preview, in exported HTML (where the plugins and icon packs are loaded from the jsDelivr CDN) and in PDF exports using the `asciidoctor-pdf` engine.
+In an exported HTML file, an HTML-label diagram is only fully styled once the file is opened in a browser.
+The global `lineHops: 'arc'` option is enabled by default, so crossing edges are drawn with a small arc hop; set `lineHops: false` (or `gap`) in the front matter of a diagram to disable it.
+
 Local rendering has the following limitations, which require enabling Kroki:
 
 * The `plantuml::diagram.puml[]` block macro is not supported.

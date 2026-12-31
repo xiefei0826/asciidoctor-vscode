@@ -9,6 +9,8 @@ import {
 import * as os from 'node:os'
 import * as path from 'node:path'
 import { describe, test } from 'node:test'
+import { handDrawn } from '@mermaid-js/plugin-hand-drawn'
+import { math } from '@mermaid-js/plugin-math'
 import mermaid from 'mermaid'
 import {
   findMermaidBlocks,
@@ -233,6 +235,29 @@ describe('preRenderMermaidBlocksWith', () => {
       assert.equal(svg.includes('var(--_'), false)
       assert.match(svg, /font-size="14px"/)
       assert.match(svg, /font-family="Microsoft YaHei/)
+    } finally {
+      rendered.cleanup()
+    }
+  })
+
+  test('renders hand-drawn and math diagrams with the Mermaid 13 plugins', async () => {
+    mermaid.initialize({ startOnLoad: false, lineHops: 'arc' })
+    const renderer = mermaid as unknown as MermaidRenderer
+    await renderer.registerPlugins?.([handDrawn, math])
+    const rendered = await preRenderMermaidBlocksWith(
+      renderer,
+      '[mermaid]\n----\n---\nconfig:\n  look: handDrawn\n---\nflowchart TD\n  A["$$x^2$$"] --> B[End]\n----',
+    )
+    try {
+      const match = rendered.text.match(/image::([^[]+)\[alt=/)
+      assert.ok(match, `expected an image block in: ${rendered.text}`)
+      const svg = readFileSync(match![1], 'utf8')
+      assert.match(svg, /data-mermaid-version="13\./)
+      assert.equal(svg.includes('$$'), false)
+      assert.ok(
+        (svg.match(/<path/g) ?? []).length > 2,
+        'expected the hand-drawn outlines and the math glyph paths',
+      )
     } finally {
       rendered.cleanup()
     }

@@ -1,7 +1,8 @@
-// Copy the Mermaid renderer and its external ELK layout add-on into media/.
-// Implemented in Node (rather than `cp`/`mkdir -p` shell commands) so it works
-// on Windows, where cmd.exe resolves `mkdir`/`rm` to shell builtins that do not
-// understand the `-p`/`-rf` flags.
+// Copy the Mermaid renderer and its external add-ons (the ELK layout engine and
+// the first-party extension plugins) into media/. Implemented in Node (rather
+// than `cp`/`mkdir -p` shell commands) so it works on Windows, where cmd.exe
+// resolves `mkdir`/`rm` to shell builtins that do not understand the `-p`/`-rf`
+// flags.
 import { cpSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import * as esbuild from 'esbuild'
@@ -57,4 +58,27 @@ await esbuild.build({
   format: 'esm',
   platform: 'browser',
   minify: true,
+})
+
+// First-party extension plugins (math, icons, HTML labels, hand-drawn look,
+// interactions), the grid and tidy-tree layout engines, and the icon packs.
+// Like the ELK layout, these packages ship bare imports (`@mermaid-js/core`,
+// `roughjs`, `dompurify`...) that the webview cannot resolve, so bundle them.
+// Code splitting keeps the heavy parts (the MathJax engine, the icon packs, the
+// layout engines) in separate chunks loaded only when a diagram uses them.
+const pluginsEntry = join(process.cwd(), 'tasks', 'mermaid-plugins-entry.mjs')
+const pluginsDest = join(media, '@mermaid-js', 'mermaid-plugins')
+rmSync(pluginsDest, { recursive: true, force: true })
+await esbuild.build({
+  entryPoints: {
+    'mermaid-plugins.esm.min': pluginsEntry,
+  },
+  outdir: join(pluginsDest, 'dist'),
+  outExtension: { '.js': '.mjs' },
+  bundle: true,
+  splitting: true,
+  format: 'esm',
+  platform: 'browser',
+  minify: true,
+  chunkNames: 'chunks/[name]-[hash]',
 })

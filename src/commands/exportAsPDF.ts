@@ -187,17 +187,32 @@ ${text}`
       let mermaidCleanup: (() => void) | undefined
       if (!enableKroki) {
         try {
+          const mediaDir = path.join(this.context.extensionUri.fsPath, 'media')
           const mermaidModuleUrl = pathToFileURL(
+            path.join(mediaDir, 'mermaid', 'dist', 'mermaid.esm.min.mjs'),
+          ).href
+          const pluginsModuleUrl = pathToFileURL(
             path.join(
-              this.context.extensionUri.fsPath,
-              'media',
-              'mermaid',
+              mediaDir,
+              '@mermaid-js',
+              'mermaid-plugins',
               'dist',
-              'mermaid.esm.min.mjs',
+              'mermaid-plugins.esm.min.mjs',
+            ),
+          ).href
+          const elkLayoutModuleUrl = pathToFileURL(
+            path.join(
+              mediaDir,
+              '@mermaid-js',
+              'layout-elk',
+              'dist',
+              'mermaid-layout-elk.esm.min.mjs',
             ),
           ).href
           const rendered = await preRenderMermaidBlocks(text, {
             mermaidModuleUrl,
+            pluginsModuleUrl,
+            elkLayoutModuleUrl,
             fontFamily: resolvePdfFontFamily(args, baseDirectory),
             warn: (message) => logger.warn(message),
           })

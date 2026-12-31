@@ -7,6 +7,7 @@
 * Render `[mermaid]` blocks through Kroki when `asciidoc.extensions.enableKroki` is enabled, like `[plantuml]` blocks, instead of always rendering them locally
 * Render `[mermaid]` blocks with the bundled Mermaid 13 renderer in PDF exports using the `asciidoctor-pdf` engine (while Kroki is disabled), so the diagram layout matches the preview instead of the Mermaid version used by external tools such as asciidoctor-diagram
 * Enable `lineHops: 'arc'` by default in the preview, exported HTML and PDF exports, so crossing Mermaid edges are drawn with a small arc hop instead of a plain crossing
+* Bundle the Mermaid 13 first-party extension plugins (`@mermaid-js/plugin-math`, `plugin-icons` with the Font Awesome 6 and Material Design icon packs, `plugin-hand-drawn`, `plugin-html-labels`, `plugin-interactions`) and the grid and tidy-tree layouts alongside ELK, so the features Mermaid 12 shipped with its default build keep working in the preview, HTML export and PDF export
 
 ### Bug Fixes
 
@@ -14,7 +15,7 @@
 
 ### Infrastructure
 
-* Update dependencies, notably `mermaid` to 13.0.0 (ZenUML is now built into Mermaid, and `@mermaid-js/layout-elk` 13 is bundled from source for the webview), `@plantuml/core` to 1.2026.10, `@asciidoctor/core` to 4.4.0, and `@antora/content-classifier` to 3.2.3. The `@fontsource/*` packages stay on 4.5.x, because 6.x no longer ships the variable and `all`-subset font files used by the preview stylesheets
+* Update dependencies, notably `mermaid` to 13.0.0 (ZenUML is now built into Mermaid, and `@mermaid-js/layout-elk` 13 is bundled from source for the webview), `@plantuml/core` to 1.2026.10, `@asciidoctor/core` to 4.4.0, and `@antora/content-classifier` to 3.2.3. The `@fontsource/*` packages stay on 4.5.x, because 6.x no longer ships the variable and `all`-subset font files used by the preview stylesheets. The Mermaid extension plugins, layout engines and icon packs are bundled from source (`tasks/copy-mermaid.mjs`); `@mermaid-js/plugin-interactions` stays on its `13.0.0-beta.8` release (the only version published) with an `overrides` entry pinning `@mermaid-js/core` to 13.0.0
 
 ## 4.3.0 (2026-11-05) - @ggrossetie
 

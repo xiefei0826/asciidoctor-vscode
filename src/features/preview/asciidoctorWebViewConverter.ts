@@ -857,23 +857,35 @@ ${footnoteItems.join('\n')}
       'dist',
       'mermaid-layout-elk.esm.min.mjs',
     )
+    const pluginsSrc = webviewResourceProvider.asMediaWebViewSrc(
+      'media',
+      '@mermaid-js',
+      'mermaid-plugins',
+      'dist',
+      'mermaid-plugins.esm.min.mjs',
+    )
     // Core Mermaid diagrams (including ZenUML, built into Mermaid 13) ship in
-    // mermaid.esm.min.mjs, but the ELK layout engine (`layout: elk`) lives in a
-    // separate package that must be registered before mermaid runs. We disable
-    // startOnLoad and render diagrams ourselves so the registration is
-    // guaranteed to complete before any diagram is rendered.
+    // mermaid.esm.min.mjs, but the ELK layout engine (`layout: elk`), the extra
+    // layout engines and the first-party extension plugins (math, icons, HTML
+    // labels, hand-drawn look, interactions) live in separate packages that
+    // must be registered before mermaid runs. We disable startOnLoad and render
+    // diagrams ourselves so the registration is guaranteed to complete before
+    // any diagram is rendered.
     return `<!--suppress JSAnnotator -->
 <script type="module" nonce="${nonce}">
     import mermaid from '${mermaidSrc}';
     import elkLayouts from '${elkLayoutSrc}';
+    import {math, icons, handDrawn, htmlLabels, interactions, gridLayouts, tidyTreeLayouts, iconPacks} from '${pluginsSrc}';
     // The 'vscode' and 'github' preview styles track the active VS Code color
     // theme (see asciidoctor-github-colors.css); 'asciidoctor' and 'antora'
     // are always light, independent of the editor's theme.
     const previewStyle = document.body.dataset.previewStyle;
     const dark = (previewStyle === 'vscode' || previewStyle === 'github')
       && (document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast'));
-    mermaid.registerLayoutLoaders(elkLayouts);
-    mermaid.initialize({startOnLoad: false, lineHops: 'arc', theme: dark ? 'dark' : 'default'});
+    await mermaid.registerPlugins([math, icons, handDrawn, htmlLabels, interactions]);
+    mermaid.registerIconPacks(iconPacks);
+    mermaid.registerLayoutLoaders([...elkLayouts, ...gridLayouts, ...tidyTreeLayouts]);
+    mermaid.initialize({startOnLoad: false, lineHops: 'arc', htmlLabels: true, theme: dark ? 'dark' : 'default'});
 
     // A [mermaid] block is emitted as a regular image whose src is the
     // diagram source, base64-encoded (see mermaid.ts) — modeling it as an

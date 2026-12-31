@@ -19,6 +19,20 @@ describe('addMermaidToHtmlExport', () => {
     const output = addMermaidToHtmlExport(html)
     assert.match(output, new RegExp(`import mermaid from '${MERMAID_CDN_URL}'`))
     assert.match(output, /lineHops: 'arc'/)
+    assert.match(output, /plugin-math@13\.0\.0\/\+esm/)
+    assert.match(output, /plugin-icons@13\.0\.0\/\+esm/)
+    assert.match(output, /plugin-hand-drawn@13\.0\.0\/\+esm/)
+    assert.match(output, /plugin-html-labels@13\.0\.0\/\+esm/)
+    assert.match(output, /plugin-interactions@13\.0\.0-beta\.8\/\+esm/)
+    assert.match(output, /layout-elk@13\.0\.0\/\+esm/)
+    assert.match(output, /layout-grid@13\.0\.0\/\+esm/)
+    assert.match(output, /layout-tidy-tree@13\.0\.0\/\+esm/)
+    assert.match(
+      output,
+      /registerPlugins\(\[math, icons, handDrawn, htmlLabels, interactions\]\)/,
+    )
+    assert.match(output, /registerIconPacks\(/)
+    assert.match(output, /htmlLabels: true/)
     assert.ok(
       output.indexOf('<script') < output.indexOf('</body>'),
       `expected the script before </body> in: ${output}`,

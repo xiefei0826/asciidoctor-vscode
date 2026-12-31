@@ -844,9 +844,20 @@
     "@fontsource/roboto": "4.5.8",
     "@fontsource/roboto-mono": "4.5.10",
     "@highlightjs/cdn-assets": "~11.13.0",
+    "@iconify-json/fa6-brands": "1.2.6",
+    "@iconify-json/fa6-regular": "1.2.4",
+    "@iconify-json/fa6-solid": "1.2.4",
+    "@iconify-json/mdi": "1.2.3",
     "@mathjax/mathjax-mhchem-font-extension": "^4.1.3",
     "@mathjax/mathjax-newcm-font": "^4.1.3",
     "@mermaid-js/layout-elk": "^13.0.0",
+    "@mermaid-js/layout-grid": "13.0.0",
+    "@mermaid-js/layout-tidy-tree": "13.0.0",
+    "@mermaid-js/plugin-hand-drawn": "13.0.0",
+    "@mermaid-js/plugin-html-labels": "13.0.0",
+    "@mermaid-js/plugin-icons": "13.0.0",
+    "@mermaid-js/plugin-interactions": "13.0.0-beta.8",
+    "@mermaid-js/plugin-math": "13.0.0",
     "@plantuml/core": "^1.2026.10",
     "@playwright/test": "^1.66.1",
     "@types/js-yaml": "^4.0.9",
@@ -885,6 +896,11 @@
     "uuid": "14.0.3",
     "vscode-uri": "^3.2.0",
     "worker-thread": "^1.1.0"
+  },
+  "overrides": {
+    "@mermaid-js/plugin-interactions": {
+      "@mermaid-js/core": "13.0.0"
+    }
   },
   "__metadata": {
     "id": "c1309cc2-f420-46a3-b2be-ca04f4d9e51b",

@@ -58,6 +58,21 @@ export interface MermaidRenderer {
     lineHops?: boolean | 'arc' | 'gap'
   }): void
   render(id: string, source: string): Promise<{ svg: string }>
+  registerPlugins?(plugins: unknown[]): Promise<void> | void
+  registerIconPacks?(packs: unknown[]): void
+  registerLayoutLoaders?(loaders: unknown[]): void
+}
+
+/** The subset of the bundled Mermaid plugins module (see tasks/mermaid-plugins-entry.mjs). */
+interface MermaidPluginsModule {
+  math?: unknown
+  icons?: unknown
+  handDrawn?: unknown
+  htmlLabels?: unknown
+  interactions?: unknown
+  gridLayouts?: unknown[]
+  tidyTreeLayouts?: unknown[]
+  iconPacks?: unknown[]
 }
 
 // Fonts that asciidoctor-pdf themes commonly register for CJK text, tried in
@@ -261,15 +276,59 @@ export async function preRenderMermaidBlocksWith(
 
 const mermaidLoaders = new Map<string, Promise<MermaidRenderer>>()
 
-function loadBundledMermaid(moduleUrl: string): Promise<MermaidRenderer> {
-  let loader = mermaidLoaders.get(moduleUrl)
+interface BundledMermaidOptions {
+  /** URL (file: or other) of the bundled Mermaid ESM module. */
+  mermaidModuleUrl: string
+  /** URL of the bundled Mermaid plugins and extra layout engines. */
+  pluginsModuleUrl?: string
+  /** URL of the bundled ELK layout engine. */
+  elkLayoutModuleUrl?: string
+}
+
+function loadBundledMermaid(
+  options: BundledMermaidOptions,
+): Promise<MermaidRenderer> {
+  const key = [
+    options.mermaidModuleUrl,
+    options.pluginsModuleUrl ?? '',
+    options.elkLayoutModuleUrl ?? '',
+  ].join('|')
+  let loader = mermaidLoaders.get(key)
   if (loader === undefined) {
-    loader = import(moduleUrl).then((module) => {
-      const mermaid = module.default as MermaidRenderer
+    loader = (async () => {
+      const mermaid = (await import(options.mermaidModuleUrl))
+        .default as MermaidRenderer
+      const layouts: unknown[] = []
+      if (options.elkLayoutModuleUrl) {
+        const elk = await import(options.elkLayoutModuleUrl)
+        layouts.push(...((elk.default as unknown[]) ?? []))
+      }
+      if (options.pluginsModuleUrl) {
+        const plugins = (await import(
+          options.pluginsModuleUrl
+        )) as MermaidPluginsModule
+        await mermaid.registerPlugins?.(
+          [
+            plugins.math,
+            plugins.icons,
+            plugins.handDrawn,
+            plugins.htmlLabels,
+            plugins.interactions,
+          ].filter((plugin) => plugin !== undefined),
+        )
+        mermaid.registerIconPacks?.(plugins.iconPacks ?? [])
+        layouts.push(
+          ...(plugins.gridLayouts ?? []),
+          ...(plugins.tidyTreeLayouts ?? []),
+        )
+      }
+      if (layouts.length > 0) {
+        mermaid.registerLayoutLoaders?.(layouts)
+      }
       mermaid.initialize({ startOnLoad: false, lineHops: 'arc' })
       return mermaid
-    })
-    mermaidLoaders.set(moduleUrl, loader)
+    })()
+    mermaidLoaders.set(key, loader)
   }
   return loader
 }
@@ -284,6 +343,10 @@ export async function preRenderMermaidBlocks(
   options: {
     /** URL (file: or other) of the bundled Mermaid ESM module. */
     mermaidModuleUrl: string
+    /** URL of the bundled Mermaid plugins and extra layout engines. */
+    pluginsModuleUrl?: string
+    /** URL of the bundled ELK layout engine. */
+    elkLayoutModuleUrl?: string
     warn?: (message: string) => void
     /** Font family stack for SVG text; derived from the PDF theme when set. */
     fontFamily?: string
@@ -292,7 +355,7 @@ export async function preRenderMermaidBlocks(
   if (findMermaidBlocks(text).length === 0) {
     return { text, cleanup: noCleanup }
   }
-  const mermaid = await loadBundledMermaid(options.mermaidModuleUrl)
+  const mermaid = await loadBundledMermaid(options)
   return preRenderMermaidBlocksWith(
     mermaid,
     text,
